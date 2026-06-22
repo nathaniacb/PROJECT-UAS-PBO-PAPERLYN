@@ -1,0 +1,70 @@
+{% extends "admin_layout.html" %}
+{% block title %}Edit Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.75rem; }
+    .form-container { max-width: 640px; background: var(--surface); padding: 2rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+</style>
+
+<div class="page-title">✏️ Edit Buku</div>
+
+<div class="form-container">
+    <form method="POST" action="{{ url_for('admin_books.edit_book_confirm', id_buku=book.id_buku) }}">
+        <div class="form-row full">
+            <div class="form-group">
+                <label for="judul_buku">Judul Buku *</label>
+                <input type="text" id="judul_buku" name="judul_buku" value="{{ book.judul_buku }}" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="penulis">Penulis *</label>
+                <input type="text" id="penulis" name="penulis" value="{{ book.penulis or '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="penerbit">Penerbit</label>
+                <input type="text" id="penerbit" name="penerbit" value="{{ book.penerbit or '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tahun_terbit">Tahun Terbit</label>
+                <input type="number" id="tahun_terbit" name="tahun_terbit" value="{{ book.tahun_terbit or '' }}" min="1900" max="2099">
+            </div>
+            <div class="form-group">
+                <label for="id_kategori">Kategori *</label>
+                <select id="id_kategori" name="id_kategori" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id_kategori }}" {% if category.id_kategori == book.id_kategori %}selected{% endif %}>
+                        {{ category.nama_kategori }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="stok">Stok</label>
+                <input type="number" id="stok" name="stok" value="{{ book.stok or 0 }}" min="0">
+            </div>
+            <div class="form-group">
+                <label for="harga">Harga (Rp)</label>
+                <input type="number" id="harga" name="harga" value="{{ book.harga or 0 }}" min="0" step="100">
+            </div>
+        </div>
+        <div class="form-row full">
+            <div class="form-group">
+                <label for="gambar">URL Gambar</label>
+                <input type="text" id="gambar" name="gambar" value="{{ book.gambar or '' }}" placeholder="https://contoh.com/gambar.jpg">
+            </div>
+        </div>
+        <div class="btn-group">
+            <a href="{{ url_for('admin_books.list_books') }}" class="btn btn-secondary">❌ Batal</a>
+            <button type="submit" class="btn btn-success">✓ Simpan Perubahan</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

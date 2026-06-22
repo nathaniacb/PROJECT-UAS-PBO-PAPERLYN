@@ -1,0 +1,99 @@
+{% extends "admin_layout.html" %}
+{% block title %}Data Transaksi & Pesanan - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.5rem; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+    .summary-card { background: var(--surface); padding: 1.25rem 1.5rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); border-left: 4px solid var(--border); }
+    .summary-card.pending { border-left-color: #d97706; }
+    .summary-card.completed { border-left-color: #059669; }
+    .summary-card.cancelled { border-left-color: #dc2626; }
+    .summary-card.revenue { border-left-color: var(--primary-accent); }
+    .summary-value { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.25rem; }
+    .summary-label { font-size: 0.825rem; color: var(--muted); font-weight: 600; }
+    .summary-note { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; font-style: italic; }
+    .status-select { padding: 0.35rem 0.6rem; font-size: 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .status-form { display: flex; gap: 0.4rem; align-items: center; }
+</style>
+
+<div class="page-title">🛒 Data Transaksi & Pesanan</div>
+
+{% if summary %}
+<div class="summary-grid">
+    <div class="summary-card">
+        <div class="summary-value">{{ summary.total_orders or 0 }}</div>
+        <div class="summary-label">Total Pesanan</div>
+        <div class="summary-note">Tidak termasuk yang dibatalkan</div>
+    </div>
+    <div class="summary-card pending">
+        <div class="summary-value">{{ summary.pending_orders or 0 }}</div>
+        <div class="summary-label">Pesanan Pending</div>
+    </div>
+    <div class="summary-card completed">
+        <div class="summary-value">{{ summary.completed_orders or 0 }}</div>
+        <div class="summary-label">Pesanan Selesai</div>
+    </div>
+    <div class="summary-card cancelled">
+        <div class="summary-value">{{ summary.cancelled_orders or 0 }}</div>
+        <div class="summary-label">Pesanan Dibatalkan</div>
+    </div>
+    <div class="summary-card revenue">
+        <div class="summary-value">Rp{{ "{:,.0f}".format(summary.total_revenue or 0) }}</div>
+        <div class="summary-label">Total Pendapatan</div>
+        <div class="summary-note">Tidak termasuk yang dibatalkan</div>
+    </div>
+</div>
+{% endif %}
+
+{% if orders %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID Pesanan</th>
+                <th>Pelanggan</th>
+                <th>Email</th>
+                <th>Total Harga</th>
+                <th>Status</th>
+                <th>Tanggal Pesanan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>{{ order.order_id or 'N/A' }}</strong></td>
+                <td>{{ order.name }}</td>
+                <td>{{ order.email }}</td>
+                <td>Rp{{ "{:,.0f}".format(order.total_amount or 0) }}</td>
+                <td>
+                    <span class="status-badge {% if order.status in ['pending','Pending'] %}status-pending{% elif order.status in ['completed','Completed'] %}status-completed{% elif order.status in ['cancelled','Cancelled'] %}status-cancelled{% endif %}">
+                        {{ order.status or 'Unknown' }}
+                    </span>
+                </td>
+                <td>{{ order.created_at or 'N/A' }}</td>
+                <td style="display:flex; gap:0.4rem; align-items:center; flex-wrap: wrap;">
+                    <a href="{{ url_for('admin_transactions.view_order_detail', order_id=order.order_id) }}" class="btn btn-primary btn-sm">👁️ Detail</a>
+                    <form method="POST" action="{{ url_for('admin_transactions.update_order_status', order_id=order.order_id) }}" class="status-form">
+                        <select name="status" class="status-select">
+                            <option value="">-- Ubah Status --</option>
+                            <option value="pending" {% if order.status=='pending' %}disabled{% endif %}>Pending</option>
+                            <option value="completed" {% if order.status=='completed' %}disabled{% endif %}>Completed</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">Ubah</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <span class="empty-state-icon">📭</span>
+    <p style="font-size:1.1rem; margin-bottom:0.5rem;">Belum ada pesanan masuk</p>
+    <p style="font-size:0.875rem;">Pesanan dari pembeli akan muncul di halaman ini</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "admin_layout.html" %}
+{% block title %}Dashboard - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        margin-bottom: 1.75rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        position: relative;
+        background: var(--surface);
+        padding: 1.5rem;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-card-link,
+    .stat-card-link-overlay {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .stat-card-link-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+
+    .stat-card-link:hover {
+        opacity: 0.95;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .stat-value {
+        margin: 0.4rem 0 0.25rem;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+    }
+
+    .stat-sub {
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .stat-card.accent {
+        background: var(--primary-dark);
+    }
+
+    .stat-card.accent .stat-label,
+    .stat-card.accent .stat-sub {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .stat-card.accent .stat-value {
+        color: #fcd34d;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--bg);
+    }
+</style>
+
+<div class="page-title">📊 Dashboard</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Pelanggan</div>
+        <div class="stat-value">{{ stats.total_customers or 0 }}</div>
+        <div class="stat-sub">Pengguna terdaftar</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Pesanan</div>
+        <div class="stat-value">{{ stats.total_orders or 0 }}</div>
+        <div class="stat-sub">Semua pesanan</div>
+        <a href="{{ url_for('admin_transactions.view_orders') }}" class="stat-card-link-overlay"
+            aria-label="Lihat semua pesanan"></a>
+    </div>
+    <div class="stat-card accent">
+        <a href="{{ url_for('admin_transactions.view_orders') }}" class="stat-card-link">
+            <div class="stat-label">Total Pendapatan</div>
+            <div class="stat-value">Rp{{ "{:,.0f}".format(stats.total_revenue or 0) }}</div>
+            <div class="stat-sub">Akumulasi penjualan finansial</div>
+        </a>
+    </div>
+    <div class="stat-card">
+        <a href="{{ url_for('admin_books.list_books') }}" class="stat-card-link">
+            <div class="stat-label">Total Buku</div>
+            <div class="stat-value">{{ books_stat.total_books or 0 }}</div>
+            <div class="stat-sub">Judul tersedia</div>
+        </a>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pesanan Menunggu</div>
+        <div class="stat-value" style="color: #d97706;">{{ notification_count }}</div>
+        <div class="stat-sub">Perlu diproses</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-title">🛒 Pesanan Terbaru</div>
+    {% if recent_orders %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID Pesanan</th>
+                    <th>Pelanggan</th>
+                    <th>Email</th>
+                    <th>Total Harga</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><strong>{{ order.order_id or 'N/A' }}</strong></td>
+                    <td>{{ order.name }}</td>
+                    <td>{{ order.email }}</td>
+                    <td>Rp{{ "{:,.0f}".format(order.total_amount or 0) }}</td>
+                    <td>
+                        <span
+                            class="status-badge {% if order.status in ['pending','Pending'] %}status-pending{% elif order.status in ['completed','Completed'] %}status-completed{% endif %}">
+                            {{ order.status or 'Pending' }}
+                        </span>
+                    </td>
+                    <td>{{ order.created_at or 'N/A' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_transactions.view_order_detail', order_id=order.order_id) }}"
+                            class="btn btn-primary btn-sm">👁️ Lihat</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="margin-top: 1rem; text-align: center;">
+        <a href="{{ url_for('admin_transactions.view_orders') }}" class="btn btn-primary">Lihat Semua Pesanan</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon">🛍️</span>
+        <p>Belum ada pesanan masuk</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

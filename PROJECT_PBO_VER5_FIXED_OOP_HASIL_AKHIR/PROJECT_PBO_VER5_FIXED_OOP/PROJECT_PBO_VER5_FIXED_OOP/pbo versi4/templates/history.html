@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pembelian</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.5">
+    
+    <style>
+        .preload * {
+            -webkit-transition: none !important;
+            -moz-transition: none !important;
+            -ms-transition: none !important;
+            -o-transition: none !important;
+            transition: none !important;
+        }
+    </style>
+</head>
+<body class="page-shell preload">
+
+    <header class="topbar">
+        <div class="menu-brand">
+            <label for="toggle-menu" class="menu-toggle">MENU ☰</label>
+
+            <a href="{{ url_for('auth.keranjang') }}" class="topbar-cart-link">
+                <span class="cart-icon-main">🛒</span>
+                <span class="cart-text-main">Keranjang</span>
+                <span class="cart-badge-count">{{ cart_count if cart_count else 0 }}</span>
+            </a>
+        </div>
+        <div class="user-box">
+            <div class="user-info-text">
+                <p class="username-display">{{ session.get('nama', 'User') }}</p>
+                <small class="role-display">{{ session.get('role', 'User') | capitalize }}</small>
+            </div>
+            <div class="user-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='avatars/' ~ session.get('user_id') ~ '.png') }}"
+                    alt="Avatar"
+                    style="width:100%; height:100%; object-fit:cover;"
+                    onerror="this.onerror=null; this.parentElement.innerHTML = (document.querySelector('.username-display')?.innerText || 'U').trim().charAt(0).toUpperCase();">
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-layout">
+
+        <script>
+            (function() {
+                const sidebarState = localStorage.getItem("sidebar_open");
+                if (sidebarState === null || sidebarState === "true") {
+                    document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox" checked>');
+                } else {
+                    document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox">');
+                }
+            })();
+        </script>
+
+        <aside class="sidebar-menu sidebar-container" style="position: -webkit-sticky; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto;">
+            <nav>
+                <a href="{{ url_for('auth.dashboard') }}" class="sidebar-menu-item">Homepage</a>
+                <a href="{{ url_for('auth.buku') }}" class="sidebar-menu-item">Kategori Buku</a>
+                <a href="{{ url_for('auth.history') }}" class="sidebar-menu-item active">Pesanan Saya</a>
+                <a href="{{ url_for('auth.rating_page') }}" class="sidebar-menu-item">Beri Penilaian</a>
+                <a href="{{ url_for('auth.pengaturan_akun') }}" class="sidebar-menu-item">Pengaturan Akun</a>
+            </nav>
+            <div class="sidebar-footer" style="margin-top: 30px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">➜ Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content-flex">
+
+            <section class="section-block">
+                <div class="section-header-flex">
+                    <h2 class="main-section-title">Riwayat Pembelian</h2>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}" style="margin-bottom: 15px; padding: 10px; border-radius: 4px; background-color: #f8d7da; color: #721c24;">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% if orders %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Buku</th>
+                                <th>Tanggal</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><code>{{ order.order_id }}</code></td>
+                                <td>
+                                    <div class="order-items-list" style="display: flex; flex-direction: column; gap: 6px;">
+                                        {% for item in order.order_items %}
+                                        <div class="item-row" style="padding-bottom: 5px; border-bottom: 1px dashed #eee;">
+                                            <span style="font-weight: 600;">{{ item.judul_buku }}</span>
+                                            <small class="text-muted">(x{{ item.quantity }})</small>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>{{ order.created_at }}</td>
+                                <td>Rp {{ "{:,.2f}".format(order.total_amount | float) }}</td>
+                                <td>
+                                    <span class="status-badge {% if order.status == 'completed' %}status-completed{% elif order.status == 'cancelled' %}status-cancelled{% else %}status-pending{% endif %}">
+                                        {{ order.status | capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a class="btn btn-outline" href="{{ url_for('auth.invoice', order_id=order.order_id) }}">Invoice</a>
+                                    {% if order.status != 'cancelled' and order.status != 'completed' %}
+                                    <a class="btn btn-secondary" href="{{ url_for('auth.cancel_order_confirm', order_id=order.order_id) }}">Cancel</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="empty-text">Belum ada riwayat pembelian.</p>
+                {% endif %}
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.remove("preload");
+
+            const menuCheckbox = document.getElementById("toggle-menu");
+            
+            if (menuCheckbox) {
+                menuCheckbox.addEventListener("change", function () {
+                    localStorage.setItem("sidebar_open", menuCheckbox.checked);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

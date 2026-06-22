@@ -1,0 +1,72 @@
+{% extends "admin_layout.html" %}
+{% block title %}Konfirmasi Edit Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .confirm-container { max-width: 640px; margin: 2rem auto; background: var(--surface); padding: 2rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+    .confirm-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--bg); }
+    .confirm-icon { font-size: 2.75rem; }
+    .confirm-title { font-size: 1.3rem; font-weight: 800; color: var(--primary-dark); }
+    .confirm-subtitle { font-size: 0.825rem; color: var(--muted); margin-top: 0.25rem; }
+    .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.75rem; }
+    .comparison-col { padding: 1.1rem; border-radius: 14px; }
+    .col-old { background: var(--bg); border-left: 4px solid var(--border); }
+    .col-new { background: #fdf8f0; border-left: 4px solid var(--primary-accent); }
+    .col-title { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .comp-row { margin-bottom: 0.85rem; font-size: 0.85rem; }
+    .row-label { font-weight: 600; color: var(--text); margin-bottom: 0.2rem; }
+    .row-value { color: var(--muted); padding: 0.3rem 0.5rem; background: rgba(255,255,255,0.6); border-radius: 6px; }
+    .value-changed { background: #fef3c7 !important; color: var(--text) !important; font-weight: 700; }
+    .button-group { display: flex; gap: 0.75rem; }
+    @media (max-width: 600px) { .comparison-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="confirm-container">
+    <div class="confirm-header">
+        <div class="confirm-icon">✏️</div>
+        <div>
+            <div class="confirm-title">Konfirmasi Perubahan</div>
+            <div class="confirm-subtitle">Tinjau perubahan data buku sebelum disimpan</div>
+        </div>
+    </div>
+
+    <div class="comparison-grid">
+        <div class="comparison-col col-old">
+            <div class="col-title">📖 Data Lama</div>
+            <div class="comp-row"><div class="row-label">Judul:</div><div class="row-value">{{ book.judul_buku }}</div></div>
+            <div class="comp-row"><div class="row-label">Penulis:</div><div class="row-value">{{ book.penulis }}</div></div>
+            <div class="comp-row"><div class="row-label">Penerbit:</div><div class="row-value">{{ book.penerbit or '-' }}</div></div>
+            <div class="comp-row"><div class="row-label">Tahun:</div><div class="row-value">{{ book.tahun_terbit or '-' }}</div></div>
+            <div class="comp-row"><div class="row-label">Kategori:</div><div class="row-value">{{ categories.get(book.id_kategori, 'Unknown') }}</div></div>
+            <div class="comp-row"><div class="row-label">Stok:</div><div class="row-value">{{ book.stok }}</div></div>
+            <div class="comp-row"><div class="row-label">Harga:</div><div class="row-value">Rp{{ "{:,.0f}".format(book.harga or 0) }}</div></div>
+        </div>
+        <div class="comparison-col col-new">
+            <div class="col-title">✨ Data Baru</div>
+            <div class="comp-row"><div class="row-label">Judul:</div><div class="row-value {% if form_data.judul_buku != book.judul_buku %}value-changed{% endif %}">{{ form_data.judul_buku }}</div></div>
+            <div class="comp-row"><div class="row-label">Penulis:</div><div class="row-value {% if form_data.penulis != book.penulis %}value-changed{% endif %}">{{ form_data.penulis }}</div></div>
+            <div class="comp-row"><div class="row-label">Penerbit:</div><div class="row-value {% if form_data.penerbit != (book.penerbit or '') %}value-changed{% endif %}">{{ form_data.penerbit or '-' }}</div></div>
+            <div class="comp-row"><div class="row-label">Tahun:</div><div class="row-value {% if form_data.tahun_terbit != (book.tahun_terbit|string or '') %}value-changed{% endif %}">{{ form_data.tahun_terbit or '-' }}</div></div>
+            <div class="comp-row"><div class="row-label">Kategori:</div><div class="row-value {% if form_data.id_kategori != book.id_kategori %}value-changed{% endif %}">{{ categories.get(form_data.id_kategori, 'Unknown') }}</div></div>
+            <div class="comp-row"><div class="row-label">Stok:</div><div class="row-value {% if form_data.stok != (book.stok|string) %}value-changed{% endif %}">{{ form_data.stok }}</div></div>
+            <div class="comp-row"><div class="row-label">Harga:</div><div class="row-value {% if form_data.harga != (book.harga|string or '0') %}value-changed{% endif %}">Rp{{ "{:,.0f}".format(form_data.harga|int or 0) }}</div></div>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <form action="{{ url_for('admin_books.edit_book', id_buku=book.id_buku) }}" method="GET" style="flex:1;">
+            <button type="submit" class="btn btn-secondary" style="width:100%;">← Kembali Edit</button>
+        </form>
+        <form action="{{ url_for('admin_books.edit_book', id_buku=book.id_buku) }}" method="POST" style="flex:1;">
+            <input type="hidden" name="judul_buku" value="{{ form_data.judul_buku }}">
+            <input type="hidden" name="penulis" value="{{ form_data.penulis }}">
+            <input type="hidden" name="penerbit" value="{{ form_data.penerbit }}">
+            <input type="hidden" name="tahun_terbit" value="{{ form_data.tahun_terbit }}">
+            <input type="hidden" name="id_kategori" value="{{ form_data.id_kategori }}">
+            <input type="hidden" name="stok" value="{{ form_data.stok }}">
+            <input type="hidden" name="harga" value="{{ form_data.harga }}">
+            <input type="hidden" name="gambar" value="{{ form_data.gambar }}">
+            <button type="submit" class="btn btn-success" style="width:100%;">✓ Simpan Perubahan</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

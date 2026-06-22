@@ -1,0 +1,35 @@
+{% extends "admin_layout.html" %}
+{% block title %}Status Session - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.5rem; }
+    .status-card { max-width: 480px; }
+</style>
+
+<div class="page-title">🔐 Status Session Admin</div>
+
+<div class="card status-card">
+    <div class="card-header">Informasi Session Saat Ini</div>
+    {% if admin %}
+    <div class="detail-item" style="margin-bottom: 1rem;">
+        <div class="detail-label" style="font-size:0.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:0.3rem;">ID Admin</div>
+        <div class="detail-value">{{ admin.admin_id }}</div>
+    </div>
+    <div class="detail-item" style="margin-bottom: 1rem;">
+        <div class="detail-label" style="font-size:0.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:0.3rem;">Nama</div>
+        <div class="detail-value">{{ admin.admin_name }}</div>
+    </div>
+    <div class="detail-item" style="margin-bottom: 1rem;">
+        <div class="detail-label" style="font-size:0.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:0.3rem;">Email</div>
+        <div class="detail-value">{{ admin.email }}</div>
+    </div>
+    <p style="color: #059669; font-weight: 700;">✓ Session aktif</p>
+    {% else %}
+    <p style="color: var(--muted);">Tidak ada data session admin yang ditemukan.</p>
+    {% endif %}
+</div>
+
+<div style="margin-top: 1rem;">
+    <a href="{{ url_for('admin_dashboard.dashboard') }}" class="btn btn-secondary">← Kembali ke Dashboard</a>
+</div>
+{% endblock %}

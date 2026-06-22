@@ -1,0 +1,51 @@
+{% extends "admin_layout.html" %}
+{% block title %}Konfirmasi Hapus Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .confirm-container { max-width: 520px; margin: 2rem auto; background: var(--surface); padding: 2rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+    .confirm-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 2px solid #f8d7da; }
+    .confirm-icon { font-size: 2.75rem; }
+    .confirm-title { font-size: 1.3rem; font-weight: 800; color: var(--primary-dark); }
+    .confirm-subtitle { font-size: 0.825rem; color: var(--muted); margin-top: 0.25rem; }
+    .book-info-box { background: var(--bg); padding: 1.25rem; border-radius: 12px; margin-bottom: 1.25rem; border-left: 4px solid #dc2626; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 0.6rem; font-size: 0.875rem; }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { font-weight: 600; color: var(--text); }
+    .info-value { color: var(--muted); }
+    .warning-box { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 0.85rem 1rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: 0.85rem; }
+    .warning-box strong { display: block; margin-bottom: 0.4rem; }
+    .button-group { display: flex; gap: 0.75rem; }
+</style>
+
+<div class="confirm-container">
+    <div class="confirm-header">
+        <div class="confirm-icon">⚠️</div>
+        <div>
+            <div class="confirm-title">Konfirmasi Penghapusan</div>
+            <div class="confirm-subtitle">Anda akan menghapus buku berikut</div>
+        </div>
+    </div>
+
+    <div class="book-info-box">
+        <div class="info-row"><span class="info-label">📖 Judul:</span><span class="info-value"><strong>{{ book.judul_buku }}</strong></span></div>
+        <div class="info-row"><span class="info-label">✍️ Penulis:</span><span class="info-value">{{ book.penulis }}</span></div>
+        <div class="info-row"><span class="info-label">📚 Penerbit:</span><span class="info-value">{{ book.penerbit or '-' }}</span></div>
+        <div class="info-row"><span class="info-label">📦 Stok:</span><span class="info-value">{{ book.stok }} unit</span></div>
+        <div class="info-row"><span class="info-label">💰 Harga:</span><span class="info-value">Rp{{ "{:,.0f}".format(book.harga or 0) }}</span></div>
+    </div>
+
+    <div class="warning-box">
+        <strong>⚠️ PERHATIAN!</strong>
+        Aksi ini TIDAK DAPAT DIBATALKAN. Buku akan selamanya dihapus dari sistem.
+    </div>
+
+    <div class="button-group">
+        <form action="{{ url_for('admin_books.list_books') }}" method="GET" style="flex:1;">
+            <button type="submit" class="btn btn-secondary" style="width:100%;">❌ Batal, Jangan Hapus</button>
+        </form>
+        <form action="{{ url_for('admin_books.delete_book_execute', id_buku=book.id_buku) }}" method="POST" style="flex:1;">
+            <button type="submit" class="btn btn-danger" style="width:100%;">🗑️ Hapus Buku Sekarang</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

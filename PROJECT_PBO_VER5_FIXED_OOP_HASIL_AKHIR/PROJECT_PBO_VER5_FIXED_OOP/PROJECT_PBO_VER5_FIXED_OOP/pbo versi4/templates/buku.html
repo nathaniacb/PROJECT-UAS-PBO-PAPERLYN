@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Buku</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        .preload * {
+            -webkit-transition: none !important;
+            -moz-transition: none !important;
+            -ms-transition: none !important;
+            -o-transition: none !important;
+            transition: none !important;
+        }
+
+        /* UTALITAS TAMBAHAN UNTUK MEMASTIKAN KARTU MENJADI PUTIH SEPERTI DASHBOARD */
+        .book-card-custom {
+            background-color: #ffffff !important;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+            padding: 20px !important;
+            border: 1px solid #ededed !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-card-custom:hover {
+            transform: translateY(-4px) !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Mengubah warna teks utama di dalam kartu putih */
+        .book-info-wrap h3 {
+            color: #333333 !important;
+            font-size: 1.15rem !important;
+            margin-top: 12px !important;
+            margin-bottom: 6px !important;
+            font-weight: 700 !important;
+        }
+
+        .meta-details p {
+            color: #666666 !important;
+            font-size: 0.9rem !important;
+            margin: 4px 0 !important;
+        }
+
+        .price-tag {
+            color: #8c6239 !important; /* Warna cokelat elegan untuk harga */
+            font-weight: bold !important;
+            font-size: 1.1rem !important;
+            margin-top: 8px !important;
+        }
+
+        /* Styling baris tombol aksi (Detail & Keranjang) */
+        .book-actions-row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            margin-top: 15px !important;
+            width: 100% !important;
+        }
+
+        .btn-detail-link {
+            flex-grow: 1 !important;
+            background-color: #7a4b19 !important; /* Cokelat tua dashboard */
+            color: #ffffff !important;
+            text-align: center !important;
+            padding: 10px 0 !important;
+            border-radius: 12px !important;
+            text-decoration: none !important;
+            font-weight: bold !important;
+            font-size: 0.95rem !important;
+            transition: background 0.2s !important;
+        }
+
+        .btn-detail-link:hover {
+            background-color: #5c3811 !important;
+        }
+
+        .cart-form-wrapper {
+            margin: 0 !important;
+        }
+
+        .btn-cart-icon {
+            background-color: #f5f5f5 !important;
+            border: 1px solid #dddddd !important;
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            cursor: pointer !important;
+            transition: all 0.2s !important;
+            font-size: 1.1rem !important;
+        }
+
+        .btn-cart-icon:hover:not(:disabled) {
+            background-color: #e8e8e8 !important;
+        }
+
+        .btn-cart-icon:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Tag kategori/arsitektur */
+        .category-tag {
+            background-color: #858e6b !important; /* Hijau sage minimalis */
+            color: white !important;
+            padding: 4px 10px !important;
+            border-radius: 6px !important;
+            display: inline-block !important;
+            font-size: 0.75rem !important;
+            font-weight: bold !important;
+            text-transform: uppercase !important;
+        }
+    </style>
+</head>
+<body class="page-shell preload">
+    
+    <header class="topbar">
+        <div class="menu-brand">
+            <label for="toggle-menu" class="menu-toggle">MENU ☰</label>
+            
+            <a href="{{ url_for('auth.keranjang') }}" class="topbar-cart-link">
+                <span class="cart-icon-main">🛒</span>
+                <span class="cart-text-main">Keranjang</span>
+                <span class="cart-badge-count">{{ cart_count if cart_count else 0 }}</span>
+            </a>
+        </div>
+        <div class="user-box">
+            <div class="user-info-text">
+                <p class="username-display">{{ session.get('nama', 'User') }}</p>
+                <small class="role-display">{{ session.get('role', 'User') | capitalize }}</small>
+            </div>
+            <div class="user-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='avatars/' ~ session.get('user_id') ~ '.png') }}"
+                    alt="Avatar"
+                    style="width:100%; height:100%; object-fit:cover;"
+                    onerror="this.onerror=null; this.parentElement.innerHTML = (document.querySelector('.username-display')?.innerText || 'U').trim().charAt(0).toUpperCase();">
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-layout">
+        
+        <script>
+            (function() {
+                const sidebarState = localStorage.getItem("sidebar_open");
+                if (sidebarState === null || sidebarState === "true") {
+                    document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox" checked>');
+                } else {
+                    document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox">');
+                }
+            })();
+        </script>
+        
+        <aside class="sidebar-menu" style="position: -webkit-sticky; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto;">
+            <nav>
+                <a href="{{ url_for('auth.dashboard') }}" class="nav-item">Homepage</a>
+                <a href="{{ url_for('auth.buku') }}" class="nav-item active">Kategori Buku</a>
+                <a href="{{ url_for('auth.history') }}" class="nav-item">Pesanan Saya</a>
+                <a href="{{ url_for('auth.rating_page') }}" class="nav-item">Beri Penilaian</a>
+                <a href="{{ url_for('auth.pengaturan_akun') }}" class="nav-item">Pengaturan Akun</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout-sidebar">➜ Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content-flex">
+            
+            <section class="search-filter-panel">
+                <form action="{{ url_for('auth.buku') }}" method="GET" class="search-bar-grid">
+                    <div class="input-wrap">
+                        <input type="text" name="search" placeholder="Cari judul buku, penulis, atau penerbit..." value="{{ request.args.get('search', '') }}">
+                    </div>
+                    <div class="select-wrap">
+                        <select name="category">
+                            <option value="">Semua Kategori</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id_kategori }}" {% if request.args.get('category') == cat.id_kategori|string %}selected{% endif %}>
+                                {{ cat.nama_kategori }} ({{ cat.count }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-search-submit">Cari</button>
+                </form>
+            </section>
+
+            <section class="section-block">
+                <div class="section-header-flex" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <h2 class="main-section-title" style="margin: 0; color: #7a4b19;">Katalog Koleksi Buku</h2>
+                        {% if request.args.get('search') or request.args.get('category') %}
+                            <a href="{{ url_for('auth.buku') }}" class="btn-reset-filter">✕ Bersihkan Filter</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="book-grid">
+                    {% for book in daftar_buku %}
+                        <article class="book-card-custom">
+                            <div>
+                                <div class="book-cover-wrapper" style="background-color: #fcf8f2; border-radius: 12px; padding: 10px; display: flex; justify-content: center;">
+                                    <img src="{{ url_for('static', filename='images/' ~ book.id_buku ~ '.png') }}" 
+                                        alt="{{ book.judul_buku }}" 
+                                        class="book-cover-img"
+                                        style="max-height: 180px; object-fit: contain;"
+                                        onerror="this.onerror=null; this.parentElement.innerHTML='<div class=&quot;book-icon-fallback&quot; style=&quot;font-size:3rem; padding: 20px;&quot;>📚</div>';">
+                                </div>
+
+                                <div class="book-info-wrap">
+                                    <h3>{{ book.judul_buku }}</h3>
+                                    <span class="category-tag">{{ book.nama_kategori or 'Umum' }}</span>
+                                    
+                                    <div class="meta-details" style="margin-top: 10px;">
+                                        <p>Penulis: {{ book.penulis or '-' }}</p>
+                                        <p>Penerbit: {{ book.penerbit or '-' }} ({{ book.tahun_terbit or '-' }})</p>
+                                        <p>Stok: <strong class="{% if book.stok > 0 %}text-instock{% else %}text-outstock{% endif %}">{{ book.stok }} tersedia</strong></p>
+                                        
+                                        <div class="rating-display-stars" style="color: #ffb703; font-weight: bold; margin-top: 4px;">
+                                            ⭐ <span style="color: #333;">{{ "%.1f"|format(book.avg_rating) if book.avg_rating else "0.0" }}</span>
+                                        </div>
+                                        
+                                        <p class="price-tag">Rp {{ "{:,.2f}".format(book.harga or 0) }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="book-actions-row">
+                                <a class="btn-detail-link" href="#modal-catalog-{{ book.id_buku }}">Detail</a>
+                                
+                                <form action="{{ url_for('auth.add_to_cart', id_buku=book.id_buku) }}" method="POST" class="cart-form-wrapper">
+                                    <button class="btn-cart-icon" type="submit" {% if book.stok == 0 %} disabled title="Stok Habis" {% endif %}>🛒</button>
+                                </form>
+                            </div>
+                        </article>
+
+                        <div id="modal-catalog-{{ book.id_buku }}" class="modal-overlay-popup">
+                            <div class="modal-content-box animate-popup">
+                                <a href="{{ url_for('auth.buku') }}" class="modal-close-corner">✕</a>
+                                
+                                <div class="modal-detail-body">
+                                    <div class="modal-cover-side">
+                                        <img src="{{ url_for('static', filename='images/' ~ book.id_buku ~ '.png') }}" 
+                                            alt="{{ book.judul_buku }}" 
+                                            onerror="this.onerror=null; this.parentElement.innerHTML='<span style=&quot;font-size:4rem;&quot;>📚</span>';">
+                                    </div>
+                                    
+                                    <div class="modal-info-side">
+                                        <span class="category-tag-modal">{{ book.nama_kategori or 'Umum' }}</span>
+                                        <h2>{{ book.judul_buku }}</h2>
+                                        <p class="modal-author-text">Karya: <strong>{{ book.penulis or '-' }}</strong></p>
+                                        
+                                        <div class="sinopsis-box-area">
+                                            <h4>Sinopsis / Deskripsi Buku:</h4>
+                                            <p>{{ book.sinopsis if book.sinopsis else 'Sinopsis resmi belum tersedia untuk buku ini. Buku berkualitas tinggi yang sangat direkomendasikan untuk menambah wawasan Anda.' }}</p>
+                                        </div>
+                                        
+                                        <div class="modal-footer-price-row">
+                                            <span class="modal-price">Rp {{ "{:,.2f}".format(book.harga or 0) }}</span>
+                                            <form action="{{ url_for('auth.add_to_cart', id_buku=book.id_buku) }}" method="POST">
+                                                <button type="submit" class="btn btn-primary" {% if book.stok == 0 %} disabled {% endif %}>
+                                                    {% if book.stok > 0 %} 🛒 Tambah ke Keranjang {% else %} Stok Habis {% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty-text">
+                            <span class="empty-icon">📂</span>
+                            <p>Buku yang Anda cari tidak ditemukan.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.remove("preload");
+            const menuCheckbox = document.getElementById("toggle-menu");
+            if (menuCheckbox) {
+                menuCheckbox.addEventListener("change", function () {
+                    localStorage.setItem("sidebar_open", menuCheckbox.checked);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

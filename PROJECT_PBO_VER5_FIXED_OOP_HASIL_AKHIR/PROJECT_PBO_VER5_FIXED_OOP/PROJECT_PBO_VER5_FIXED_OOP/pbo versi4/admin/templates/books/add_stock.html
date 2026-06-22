@@ -1,0 +1,52 @@
+{% extends "admin_layout.html" %}
+{% block title %}Tambah Stok Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.75rem; }
+    .form-container { max-width: 520px; background: var(--surface); padding: 2rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+    .input-readonly { background: var(--bg) !important; color: var(--muted); cursor: default; }
+</style>
+
+<div class="page-title">📦 Tambah Stok Buku</div>
+
+<div class="form-container">
+    <form method="GET" action="{{ url_for('admin_books.add_stock') }}">
+        <div class="form-group">
+            <label for="id_buku">Pilih Buku *</label>
+            <select id="id_buku" name="id_buku" required>
+                <option value="">-- Pilih Buku --</option>
+                {% for book in books %}
+                <option value="{{ book.id_buku }}" {% if selected_book and selected_book.id_buku == book.id_buku %}selected{% endif %}>
+                    {{ book.judul_buku }} (Stok: {{ book.stok }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary" style="margin-bottom: 1.1rem;">🔄 Lihat Stok Buku Ini</button>
+    </form>
+
+    {% if selected_book %}
+    <form method="POST" action="{{ url_for('admin_books.add_stock') }}">
+        <input type="hidden" name="id_buku" value="{{ selected_book.id_buku }}">
+        <div class="form-group">
+            <label>Buku Terpilih</label>
+            <input type="text" class="input-readonly" value="{{ selected_book.judul_buku }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="current_stock">Stok Saat Ini</label>
+            <input type="number" id="current_stock" class="input-readonly" value="{{ selected_book.stok }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="stok_tambah">Jumlah Tambah Stok *</label>
+            <input type="number" id="stok_tambah" name="stok_tambah" min="1" required autofocus>
+        </div>
+        <div class="btn-group">
+            <a href="{{ url_for('admin_books.list_books') }}" class="btn btn-secondary">❌ Batal</a>
+            <button type="submit" class="btn btn-success">✓ Tambah Stok</button>
+        </div>
+    </form>
+    {% else %}
+    <p style="color: var(--muted); font-size: 0.875rem;">Pilih buku di atas lalu klik "Lihat Stok Buku Ini" untuk melanjutkan.</p>
+    {% endif %}
+</div>
+{% endblock %}

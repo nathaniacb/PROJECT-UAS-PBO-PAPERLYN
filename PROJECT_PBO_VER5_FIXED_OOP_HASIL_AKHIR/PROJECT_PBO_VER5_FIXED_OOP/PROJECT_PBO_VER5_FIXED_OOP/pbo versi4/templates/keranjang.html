@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-shell">
+    
+    <header class="topbar">
+        <div class="menu-brand">
+            <a href="{{ url_for('auth.dashboard') }}" class="btn-back-dashboard">⬅ Kembali ke Homepage</a>
+        </div>
+        <div class="user-box">
+            <div class="user-info-text">
+                <p class="username-display">{{ session.get('nama', 'User') }}</p>
+                <small class="role-display">{{ session.get('role', 'User') | capitalize }}</small>
+            </div>
+            <div class="user-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='avatars/' ~ session.get('user_id') ~ '.png') }}"
+                     alt="Avatar"
+                     style="width:100%; height:100%; object-fit:cover;"
+                     onerror="this.onerror=null; this.parentElement.innerHTML=`{{ session.get('nama', 'U')[:1] | upper }}`;"
+            </div>
+        </div>
+    </header>
+
+    <main class="container cart-page-container">
+        <h2 class="main-section-title text-brown">Keranjang Belanja Anda</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" style="margin-bottom: 15px; padding: 10px; border-radius: 4px; background-color: #f8d7da; color: #721c24;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="cart-layout-grid">
+            <div class="table-wrapper box-panel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Buku</th>
+                            <th>Harga Satuan</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <div class="cart-book-info">
+                                    <div class="book-icon-thumb" style="width: 36px; height: 48px; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f5f0e8; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15);">
+                                        <img src="{{ url_for('static', filename='images/' ~ item.id_buku ~ '.png') }}" 
+                                            alt="{{ item.judul_buku }}" 
+                                            style="width: 100%; height: 100%; object-fit: cover;"
+                                            onerror="this.onerror=null; this.parentElement.innerHTML='<span style=&quot;font-size:1.2rem;&quot;>📚</span>';">
+                                    </div>
+                                    <div>
+                                        <strong class="cart-book-title">{{ item.judul_buku }}</strong>
+                                        <p class="cart-book-meta">ID Buku: #{{ item.id_buku }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Rp {{ "{:,.2f}".format(item.harga) }}</td>
+                            <td>
+                                <div class="qty-control-group" style="display: flex; align-items: center; gap: 6px;">
+                                    <form action="{{ url_for('auth.update_cart_quantity', cart_id=item.cart_id) }}" method="POST" style="margin:0;">
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button type="submit" class="btn-qty-adjust" style="width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: bold;">−</button>
+                                    </form>
+
+                                    <span class="cart-qty-badge" style="min-width: 32px; text-align: center; display: inline-block;">{{ item.quantity }}</span>
+
+                                    <form action="{{ url_for('auth.update_cart_quantity', cart_id=item.cart_id) }}" method="POST" style="margin:0;">
+                                        <input type="hidden" name="action" value="increase">
+                                        <button type="submit" class="btn-qty-adjust" style="width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: bold;">+</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td class="text-bold">Rp {{ "{:,.2f}".format(item.subtotal) }}</td>
+                            <td>
+                                <form action="{{ url_for('auth.remove_from_cart', cart_id=item.cart_id) }}" method="POST" style="margin:0;">
+                                    <button type="submit" class="btn-delete-item" onclick="return confirm('Hapus buku ini dari keranjang?')">🗑 Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="empty-cart-message">
+                                <p>Keranjang Anda masih kosong.</p>
+                                <a href="{{ url_for('auth.dashboard') }}" class="btn-shop-now">Mulai Belanja</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-panel box-panel">
+                <h3>Ringkasan Belanja</h3>
+                <hr class="divider">
+                <div class="summary-row">
+                    <span>Total Barang:</span>
+                    <strong>{{ cart_items | length }} Jenis</strong>
+                </div>
+                <div class="summary-row total-highlight">
+                    <span>Total Bayar:</span>
+                    <span class="price-grand-total">Rp {{ "{:,.2f}".format(total if total else 0) }}</span>
+                </div>
+                
+                {% if cart_items %}
+                <form action="{{ url_for('auth.checkout') }}" method="POST" class="checkout-form-block">
+                    <button type="submit" class="btn btn-checkout-action">Proses Pesanan (Checkout) ➜</button>
+                </form>
+                {% else %}
+                <button class="btn btn-checkout-action" disabled>Keranjang Kosong</button>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

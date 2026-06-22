@@ -1,0 +1,70 @@
+{% extends "admin_layout.html" %}
+{% block title %}Rincian Pendapatan - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        margin-bottom: 1.5rem;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .table th,
+    .table td {
+        text-align: left;
+        padding: 0.9rem 1rem;
+    }
+
+    .table th {
+        background: rgba(31, 41, 55, 0.05);
+        font-weight: 700;
+    }
+</style>
+
+<div class="page-title">💰 Rincian Pendapatan Per Buku</div>
+
+<div class="card">
+    <div class="card-header">Rincian Harga Buku</div>
+    {% if revenue_rows %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Judul Buku</th>
+                    <th>Penulis</th>
+                    <th>Harga Satuan</th>
+                    <th>Jumlah Terjual</th>
+                    <th>Total Pendapatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in revenue_rows %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.judul_buku }}</td>
+                    <td>{{ row.penulis }}</td>
+                    <td>Rp{{ "{:,.0f}".format(row.unit_price or 0) }}</td>
+                    <td>{{ row.total_quantity or 0 }}</td>
+                    <td><strong>Rp{{ "{:,.0f}".format(row.total_revenue or 0) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon">📭</span>
+        <p>Belum ada transaksi untuk menampilkan rincian.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 1rem;">
+    <a href="{{ url_for('admin_dashboard.dashboard') }}" class="btn btn-secondary">← Kembali ke Dashboard</a>
+</div>
+{% endblock %}

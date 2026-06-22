@@ -1,0 +1,87 @@
+{% extends "admin_layout.html" %}
+{% block title %}Daftar Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.5rem; }
+    .page-actions { margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: center; }
+    .search-input { flex: 1; padding: 0.65rem 1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: var(--bg); color: var(--text); }
+    .search-input:focus { outline: none; border-color: var(--primary-accent); background: #fff; }
+    .stok-badge { padding: 0.3rem 0.65rem; border-radius: 8px; font-weight: 700; font-size: 0.8rem; display: inline-block; }
+    .stok-ok { background: #d4edda; color: #155724; }
+    .stok-low { background: #fff3cd; color: #856404; }
+    .stok-empty { background: #f8d7da; color: #721c24; }
+    .action-col { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .total-count { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+</style>
+
+<div class="page-title">📖 Daftar Semua Buku</div>
+
+<div class="page-actions">
+    <form method="GET" action="{{ url_for('admin_books.list_books') }}" style="display:flex; gap:0.75rem; flex:1;">
+        <input type="text" class="search-input" name="search" value="{{ search or '' }}" placeholder="Cari buku berdasarkan judul atau penulis...">
+        <button type="submit" class="btn btn-primary">🔍 Cari</button>
+        {% if search %}
+        <a href="{{ url_for('admin_books.list_books') }}" class="btn btn-secondary">✕ Reset</a>
+        {% endif %}
+    </form>
+    <a href="{{ url_for('admin_books.create_book') }}" class="btn btn-success">➕ Tambah Buku Baru</a>
+</div>
+
+{% if books %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Judul Buku</th>
+                <th>Penulis</th>
+                <th>Penerbit</th>
+                <th>Kategori</th>
+                <th>Tahun</th>
+                <th>Stok</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ book.judul_buku }}</strong></td>
+                <td>{{ book.penulis }}</td>
+                <td>{{ book.penerbit }}</td>
+                <td>{{ book.nama_kategori }}</td>
+                <td>{{ book.tahun_terbit or '-' }}</td>
+                <td>
+                    <span class="stok-badge {% if book.stok > 10 %}stok-ok{% elif book.stok > 0 %}stok-low{% else %}stok-empty{% endif %}">
+                        {{ book.stok }}
+                    </span>
+                </td>
+                <td>Rp{{ "{:,.0f}".format(book.harga or 0) }}</td>
+                <td>
+                    <div class="action-col">
+                        <a href="{{ url_for('admin_books.edit_book', id_buku=book.id_buku) }}" class="btn btn-primary btn-sm">✏️ Edit</a>
+                        <a href="{{ url_for('admin_books.add_stock') }}?id_buku={{ book.id_buku }}" class="btn btn-warning btn-sm">📦 Stok</a>
+                        <a href="{{ url_for('admin_books.delete_book_confirm', id_buku=book.id_buku) }}" class="btn btn-danger btn-sm">🗑️ Hapus</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="total-count">Total: {{ books|length }} buku{% if search %} (hasil pencarian: "{{ search }}"){% endif %}</div>
+{% else %}
+<div class="card" style="text-align:center; padding: 3rem 1rem;">
+    {% if search %}
+    <span style="font-size: 3rem; display:block; margin-bottom:1rem;">🔍</span>
+    <p style="color: var(--muted);">Tidak ada buku yang cocok dengan pencarian "{{ search }}"</p>
+    <a href="{{ url_for('admin_books.list_books') }}" class="btn btn-secondary" style="margin-top: 1rem;">✕ Reset Pencarian</a>
+    {% else %}
+    <span style="font-size: 3rem; display:block; margin-bottom:1rem;">📚</span>
+    <p style="color: var(--muted);">Belum ada buku yang tersimpan</p>
+    <a href="{{ url_for('admin_books.create_book') }}" class="btn btn-success" style="margin-top: 1rem;">➕ Tambah Buku Pertama</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

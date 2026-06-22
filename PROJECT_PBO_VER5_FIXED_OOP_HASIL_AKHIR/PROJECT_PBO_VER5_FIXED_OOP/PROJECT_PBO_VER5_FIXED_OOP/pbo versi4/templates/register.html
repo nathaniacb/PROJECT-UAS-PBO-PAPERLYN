@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun Baru</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.2">
+
+    <style>
+        body.auth-page {
+            background-image: url("{{ url_for('static', filename='images/Paperlyn_bg.png') }}");
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <div class="mascot-header-circle">
+            <img src="{{ url_for('static', filename='images/Paperlyn_Mascot.png') }}" alt="Paperlyn Mascot" class="mascot-full-image">
+        </div>
+
+        <h2>Daftar Akun</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form class="auth-form" action="{{ url_for('auth.register_user') }}" method="POST">
+            <div class="input-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="nama" placeholder="Masukkan Nama Lengkap" required>
+            </div>
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Masukkan Username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Masukkan Email Resmi" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Buat Password Keamanan" required>
+            </div>
+
+            <div class="input-group">
+                <label>Nomor Kontak (HP)</label>
+                <input type="text" name="contact" placeholder="Contoh: 08123456789" required>
+            </div>
+
+            <div class="input-group">
+                <label>Lokasi / Alamat</label>
+                <input type="text" name="location" placeholder="Masukkan Kota/Alamat Rumah" required>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Daftar Sekarang</button>
+        </form>
+
+        <div class="form-foot">
+            Sudah punya akun? <a href="{{ url_for('auth.login_page_user') }}">Login di sini</a>
+        </div>
+    </main>
+</body>
+</html>

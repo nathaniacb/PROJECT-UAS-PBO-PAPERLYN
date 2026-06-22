@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Pengguna</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=1.5">
+
+    <style>
+        body.auth-page {
+            background-image: url("{{ url_for('static', filename='images/Paperlyn_bg.png') }}");
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <div class="mascot-header-circle">
+            <img src="{{ url_for('static', filename='images/Paperlyn_Mascot.png') }}" alt="Paperlyn Mascot" class="mascot-full-image">
+        </div>
+
+        <h2>Login Pengguna</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form class="auth-form" action="{{ url_for('auth.login_user') }}" method="POST">
+            <div class="input-group">
+                <label>Email atau Username</label>
+                <input type="text" name="identifier" placeholder="Masukkan Email atau Username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Masukkan Password" required>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Login</button>
+        </form>
+
+        <div class="form-foot">
+            Belum punya akun? <a href="{{ url_for('auth.register_page_user') }}">Daftar sekarang</a>
+        </div>
+    </main>
+</body>
+</html>

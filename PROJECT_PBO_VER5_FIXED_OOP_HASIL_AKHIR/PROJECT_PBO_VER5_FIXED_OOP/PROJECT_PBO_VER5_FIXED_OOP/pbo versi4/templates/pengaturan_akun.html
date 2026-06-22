@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Akun</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        .preload * {
+            -webkit-transition: none !important;
+            -moz-transition: none !important;
+            -ms-transition: none !important;
+            -o-transition: none !important;
+            transition: none !important;
+        }
+    </style>
+</head>
+<body class="page-shell preload">
+
+    <script>
+        (function() {
+            const sidebarState = localStorage.getItem("sidebar_open");
+            // Default: Jika belum disetting atau bernilai true, kita buat terbuka (checked)
+            if (sidebarState === null || sidebarState === "true") {
+                document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox" checked>');
+            } else {
+                document.write('<input type="checkbox" id="toggle-menu" class="menu-checkbox">');
+            }
+        })();
+    </script>
+
+    {% set nama_user_aktif = session.get('nama') or 'U' %}
+    {% set inisial_avatar = nama_user_aktif[0] | upper %}
+
+    <header class="topbar">
+        <div class="menu-brand">
+            <label for="toggle-menu" class="menu-toggle">MENU ☰</label>
+            
+            <a href="{{ url_for('auth.keranjang') }}" class="topbar-cart-link">
+                <span class="cart-icon-main">🛒</span>
+                <span class="cart-text-main">Keranjang</span>
+                <span class="cart-badge-count">{{ cart_count if cart_count else 0 }}</span>
+            </a>
+        </div>
+        <div class="user-box">
+            <div class="user-info-text">
+                <p class="username-display">{{ session.get('nama', 'User') }}</p>
+                <small class="role-display">{{ session.get('role', 'User') | capitalize }}</small>
+            </div>
+            <div class="user-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='avatars/' ~ session.get('user_id') ~ '.png') }}" 
+                     alt="Avatar" 
+                     style="width:100%; height:100%; object-fit:cover;"
+                     onerror="this.onerror=null; this.parentElement.innerHTML='{{ inisial_avatar }}';">
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-layout">
+        
+        <aside class="sidebar-menu" style="position: -webkit-sticky; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; display: flex; flex-direction: column;">
+            <nav style="flex: 1;">
+                <a href="{{ url_for('auth.dashboard') }}" class="nav-item">Homepage</a>
+                <a href="{{ url_for('auth.buku') }}" class="nav-item">Kategori Buku</a>
+                <a href="{{ url_for('auth.history') }}" class="nav-item">Pesanan Saya</a>
+                <a href="{{ url_for('auth.rating_page') }}" class="nav-item">Beri Penilaian</a>
+                <a href="{{ url_for('auth.pengaturan_akun') }}" class="nav-item active">Pengaturan Akun</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout-sidebar">➜ Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content-flex" style="max-width: 700px; margin: 20px auto; padding: 0 1rem; width: 100%;">
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert-box-{{ 'success' if category == 'success' else 'danger' }}" style="margin-bottom: 20px; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="box-panel">
+                <h2 style="color: var(--primary-dark); margin-top: 0; border-bottom: 2px solid var(--bg); padding-bottom: 10px; margin-bottom: 25px;">
+                    ⚙️ Pengaturan Profil Akun
+                </h2>
+                
+                <form action="{{ url_for('auth.update_pengaturan_akun') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                    
+                    <div style="display: flex; align-items: center; gap: 20px; background-color: var(--bg); padding: 15px; border-radius: 12px;">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background-color: var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px solid var(--primary-accent); flex-shrink: 0;">
+                            <img src="{{ url_for('static', filename='avatars/' ~ user.user_id ~ '.png') }}" 
+                                 alt="Avatar" 
+                                 style="width:100%; height:100%; object-fit:cover;"
+                                 onerror="this.onerror=null; this.parentElement.innerHTML='👤';">
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 5px; flex: 1;">
+                            <label style="font-weight: bold; font-size: 0.9rem;">Unggah Foto Profil Baru</label>
+                            <input type="file" name="avatar" accept="image/*" style="font-size: 0.85rem;">
+                            <small style="color: var(--muted); font-size: 0.75rem;">Format: JPG, JPEG, PNG, atau GIF (Max 2MB).</small>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: var(--muted);">ID Anggota (Tidak dapat diubah)</label>
+                            <input type="text" value="{{ user.user_id }}" readonly style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg); color: var(--muted); cursor: not-allowed;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: var(--muted);">Alamat Email (Tidak dapat diubah)</label>
+                            <input type="email" value="{{ user.email }}" readonly style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg); color: var(--muted); cursor: not-allowed;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem;">Nama Lengkap</label>
+                        <input type="text" name="name" value="{{ user.name }}" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem;">Username Akun</label>
+                        <input type="text" name="user_name" value="{{ user.user_name }}" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem;">Nomor Telepon / Kontak</label>
+                        <input type="tel" name="contact" value="{{ user.contact if user.contact else '' }}" placeholder="Contoh: 08123456789" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem;">Alamat Rumah / Pengiriman</label>
+                        <textarea name="user_location" rows="3" placeholder="Masukkan alamat lengkap rumah Anda..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box; font-family: inherit; resize: vertical;">{{ user.user_location if user.user_location else '' }}</textarea>
+                    </div>
+
+                    <div style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                        <a href="{{ url_for('auth.dashboard') }}" class="btn-reset-filter" style="text-decoration: none; padding: 10px 20px;">Batal</a>
+                        <button type="submit" class="btn btn-primary" style="font-weight: bold; padding: 10px 25px; cursor: pointer;">💾 Simpan Perubahan</button>
+                    </div>
+
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Hapus kelas preload agar efek transisi animasi klik kembali normal setelah loading beres
+            document.body.classList.remove("preload");
+
+            const menuCheckbox = document.getElementById("toggle-menu");
+            
+            if (menuCheckbox) {
+                // Rekam setiap perubahan klik user ke localStorage
+                menuCheckbox.addEventListener("change", function () {
+                    localStorage.setItem("sidebar_open", menuCheckbox.checked);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

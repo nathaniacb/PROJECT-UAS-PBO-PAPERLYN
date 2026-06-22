@@ -1,0 +1,49 @@
+{% extends "admin_layout.html" %}
+{% block title %}Delete Buku - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.5rem; }
+    .search-panel { background: var(--surface); padding: 1.25rem; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+    .search-form { display: flex; gap: 0.75rem; }
+    .search-form input { flex: 1; padding: 0.65rem 1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: var(--bg); color: var(--text); }
+    .search-form input:focus { outline: none; border-color: var(--primary-accent); background: #fff; }
+    .delete-list { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid rgba(0,0,0,0.05); }
+    .delete-item { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+    .delete-item:last-child { border-bottom: none; }
+    .delete-item:hover { background: #fdf8f5; }
+    .book-title-del { font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .book-meta-del { font-size: 0.825rem; color: var(--muted); }
+    .total-count { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+</style>
+
+<div class="page-title">🗑️ Delete Buku</div>
+
+<div class="search-panel">
+    <div class="search-form">
+        <form method="GET" action="{{ url_for('admin_books.delete_books') }}" style="display:flex; gap:0.75rem; width:100%;">
+            <input type="text" name="search" placeholder="Cari buku untuk dihapus..." value="{{ request.args.get('search', '') }}">
+            <button type="submit" class="btn btn-primary">🔍 Cari</button>
+        </form>
+    </div>
+</div>
+
+{% if books %}
+<div class="delete-list">
+    {% for book in books %}
+    <div class="delete-item">
+        <div>
+            <div class="book-title-del">{{ book.judul_buku }}</div>
+            <div class="book-meta-del">👤 {{ book.penulis }} | 💰 Rp{{ "{:,.0f}".format(book.harga or 0) }} | 📦 Stok: {{ book.stok }}</div>
+        </div>
+        <a href="{{ url_for('admin_books.delete_book_confirm', id_buku=book.id_buku) }}" class="btn btn-danger btn-sm">🗑️ Hapus</a>
+    </div>
+    {% endfor %}
+</div>
+<div class="total-count">Total: {{ books|length }} buku</div>
+{% else %}
+<div class="card" style="text-align:center; padding: 3rem 1rem;">
+    <span style="font-size: 3rem; display:block; margin-bottom:1rem;">📚</span>
+    <p style="color: var(--muted);">Belum ada buku yang tersimpan</p>
+</div>
+{% endif %}
+{% endblock %}

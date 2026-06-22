@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Batalkan Pesanan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.5">
+</head>
+<body class="page-shell">
+
+    <header class="topbar">
+        <div class="menu-brand">
+            <a href="{{ url_for('auth.history') }}" class="topbar-cart-link">
+                <span class="cart-text-main">← Kembali ke Riwayat</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 560px; margin: 2.5rem auto;">
+        <section class="section-block" style="background:#fff; border-radius:16px; padding:2rem; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+
+            <h2 style="margin-top:0;">⚠️ Konfirmasi Batalkan Pesanan</h2>
+            <p style="color:#6b7280;">Anda akan membatalkan pesanan berikut. Stok buku akan dikembalikan secara otomatis.</p>
+
+            <div style="background:#f9fafb; border-left:4px solid #dc2626; border-radius:10px; padding:1rem 1.25rem; margin:1.25rem 0;">
+                <p style="margin:0 0 8px;"><strong>Order ID:</strong> <code>{{ order.order_id }}</code></p>
+                <p style="margin:0 0 8px;"><strong>Total:</strong> Rp {{ "{:,.2f}".format(order.total_amount | float) }}</p>
+                <p style="margin:0 0 8px;"><strong>Tanggal:</strong> {{ order.created_at }}</p>
+                <hr style="border:none; border-top:1px dashed #e5e7eb; margin:10px 0;">
+                {% for item in items %}
+                <p style="margin:0 0 4px; font-size:0.9rem;">{{ item.judul_buku }} <small style="color:#9ca3af;">(x{{ item.quantity }})</small></p>
+                {% endfor %}
+            </div>
+
+            <div style="background:#fff3cd; border:1px solid #ffc107; color:#856404; padding:0.85rem 1rem; border-radius:10px; margin-bottom:1.5rem; font-size:0.85rem;">
+                <strong>Perhatian!</strong> Aksi ini tidak dapat dibatalkan kembali setelah dikonfirmasi.
+            </div>
+
+            <div style="display:flex; gap:0.75rem;">
+                <a href="{{ url_for('auth.history') }}" class="btn btn-outline" style="flex:1; text-align:center;">Batal, Jangan Hapus</a>
+                <form action="{{ url_for('auth.cancel_order', order_id=order.order_id) }}" method="POST" style="flex:1;">
+                    <button type="submit" class="btn btn-secondary" style="width:100%;">Ya, Batalkan Pesanan</button>
+                </form>
+            </div>
+
+        </section>
+    </div>
+
+</body>
+</html>

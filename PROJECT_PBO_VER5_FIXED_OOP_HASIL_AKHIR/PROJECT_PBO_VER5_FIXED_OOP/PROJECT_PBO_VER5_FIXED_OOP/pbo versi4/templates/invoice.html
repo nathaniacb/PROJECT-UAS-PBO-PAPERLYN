@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Pembayaran - {{ order.order_id }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-shell">
+
+    <div class="action-print-bar" style="margin-top: 20px;">
+        <a href="{{ url_for('auth.history') }}" class="btn-reset-filter" style="text-decoration: none;">⬅ Kembali</a>
+        <button onclick="window.print()" class="btn btn-primary" style="font-weight: bold; cursor: pointer;">
+            🖨️ Cetak / Simpan PDF
+        </button>
+    </div>
+
+    <main class="invoice-box">
+        
+        <div class="invoice-header-flex">
+            <div class="invoice-brand">
+                <h1>Paperlyn</h1>
+                <p class="role-display">Toko Buku Online</p>
+            </div>
+            <div class="invoice-meta-title">
+                <h2>INVOICE</h2>
+                <p style="margin: 0; font-size: 0.9rem;">No. Transaksi: <strong>{{ order.order_id }}</strong></p>
+                <p style="margin: 3px 0 0 0; font-size: 0.9rem; color: var(--muted);">Tanggal: {{ order.created_at }}</p>
+            </div>
+        </div>
+
+        <div class="invoice-split-details">
+            <div class="details-block">
+                <h3>Diterbitkan Untuk:</h3>
+                <p><strong>{{ session.get('nama', 'Pelanggan') }}</strong></p>
+                <p>ID Anggota: {{ order.user_id }}</p>
+                <p>Status Akun: {{ session.get('role', 'User') | capitalize }}</p>
+            </div>
+            <div class="details-block" style="text-align: right;">
+                <h3>Penyedia Layanan:</h3>
+                <p><strong>Paperlyn</strong></p>
+                <p>Jl. Alam Sutera  No. 45</p>
+                <p>Tangerang, Banten, Indonesia</p>
+            </div>
+        </div>
+
+        <table class="invoice-table-container">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">No</th>
+                    <th style="width: 52%;">Judul Buku</th>
+                    <th style="width: 15%; text-align: right;">Harga Satuan</th>
+                    <th style="width: 10%; text-align: center;">Jumlah</th>
+                    <th style="width: 15%; text-align: right;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td style="text-align: center;">{{ loop.index }}</td>
+                    <td>
+                        <strong style="color: var(--primary-dark);">{{ item.judul_buku if item.judul_buku else 'Buku Telah Dihapus' }}</strong>
+                        <br><small style="color: var(--muted);">Kategori: {{ item.nama_kategori or 'Umum' }}</small>
+                    </td>
+                    <td class="text-right">Rp {{ "{:,.2f}".format(item.unit_price) }}</td>
+                    <td style="text-align: center;">{{ item.quantity }}</td>
+                    <td class="text-right">Rp {{ "{:,.2f}".format(item.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="invoice-summary-grid">
+            <div class="status-stamp-box">
+                <strong>Status Pembayaran: LUNAS</strong>
+                Buku diantar ke alamat yang terdaftar di akun anda.
+            </div>
+            
+            <div class="calculation-box">
+                <table class="calculation-box-table">
+                    <tr>
+                        <td style="color: var(--muted);">Total Item Belanja:</td>
+                        <td class="text-right" style="font-weight: 500;">{{ items|length }} Judul Buku</td>
+                    </tr>
+                    <tr>
+                        <td style="color: var(--muted);">Pajak & Penanganan:</td>
+                        <td class="text-right" style="font-weight: 500;">Rp 0.00</td>
+                    </tr>
+                    <tr class="grand-total-row">
+                        <td>Total Bayar:</td>
+                        <td class="text-right">Rp {{ "{:,.2f}".format(order.total_amount) }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; font-style: italic; color: var(--muted); font-size: 0.85rem;">
+            -- Terima Kasih Telah Belanja --
+        </div>
+
+    </main>
+
+</body>
+</html>

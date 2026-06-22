@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - Toko Buku Online{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --border: #d1d5db;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary-dark: #582f25;
+            --primary-accent: #7c4d0f;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        a { text-decoration: none; color: inherit; }
+
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fff; padding: 1rem 2rem;
+            box-shadow: var(--shadow); border-bottom: 1px solid rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .topbar-brand { display: flex; align-items: center; gap: 0.75rem; font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); }
+        .topbar-right { display: flex; align-items: center; gap: 1.25rem; }
+        .notif-link { position: relative; font-size: 1.3rem; color: var(--primary-dark); }
+        .notif-badge { position: absolute; top: -6px; right: -8px; background: #e74c3c; color: #fff; border-radius: 50%; min-width: 18px; height: 18px; padding: 0 3px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .admin-profile-box { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: 40px; }
+        .admin-avatar { width: 40px; height: 40px; border-radius: 50%; background: #fef3c7; color: #92400e; font-weight: 700; display: grid; place-items: center; font-size: 0.95rem; flex-shrink: 0; }
+        .admin-info-text { display: flex; flex-direction: column; line-height: 1.3; }
+        .admin-fullname { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+        .admin-role-label { font-size: 0.75rem; color: var(--muted); }
+        .logout-link { font-size: 1.1rem; color: var(--muted); padding-left: 0.75rem; border-left: 1px solid var(--border); margin-left: 0.25rem; transition: color 0.2s; }
+        .logout-link:hover { color: #e74c3c; }
+
+        .main-wrapper { display: flex; min-height: calc(100vh - 65px); }
+
+        .sidebar { width: 240px; background: linear-gradient(180deg, var(--primary-dark) 0%, #451a03 100%); padding: 1.5rem 1rem; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 65px; height: calc(100vh - 65px); overflow-y: auto; }
+        .sidebar-section-label { font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1.2px; padding: 1rem 0.75rem 0.4rem; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0.95rem; border-radius: 14px; color: rgba(255,255,255,0.85); font-size: 0.9rem; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(255,255,255,0.08); color: #fcd34d; }
+        .sidebar-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0.75rem 0.5rem; }
+        .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .btn-logout-sidebar { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0.95rem; border-radius: 14px; color: #ff9494; font-weight: 700; font-size: 0.9rem; width: 100%; }
+        .btn-logout-sidebar:hover { background: rgba(255,255,255,0.05); }
+
+        .content { flex: 1; padding: 2rem; min-width: 0; }
+
+        .alert { padding: 0.85rem 1.1rem; margin-bottom: 1.25rem; border-radius: 12px; font-size: 0.9rem; border-left: 4px solid; }
+        .alert-success { background: #d4edda; color: #155724; border-color: #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-color: #dc3545; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-color: #17a2b8; }
+        .alert-warning { background: #fff3cd; color: #856404; border-color: #ffc107; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; padding: 0.55rem 1.1rem; font-weight: 700; font-size: 0.875rem; cursor: pointer; border: none; font-family: inherit; transition: background 0.2s; }
+        .btn-primary { background: var(--primary-accent); color: #fff; }
+        .btn-primary:hover { background: #5a3b07; }
+        .btn-success { background: #059669; color: #fff; }
+        .btn-success:hover { background: #047857; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-warning { background: #d97706; color: #fff; }
+        .btn-warning:hover { background: #b45309; }
+        .btn-secondary { background: var(--border); color: var(--text); }
+        .btn-secondary:hover { background: #9ca3af; color: #fff; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
+        .btn-group { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+
+        .form-group { margin-bottom: 1.1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.875rem; color: var(--text); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: var(--bg); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-accent); box-shadow: 0 0 0 3px rgba(124,77,15,0.12); background: #fff; }
+        .form-group textarea { resize: vertical; min-height: 90px; }
+
+        .table-wrapper { overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+        .table thead { background: var(--primary-dark); color: #fff; }
+        .table th { padding: 1rem; text-align: left; font-size: 0.85rem; font-weight: 600; }
+        .table td { padding: 0.9rem 1rem; border-bottom: 1px solid rgba(0,0,0,0.04); font-size: 0.875rem; vertical-align: middle; }
+        .table tbody tr:last-child td { border-bottom: none; }
+        .table tbody tr:hover { background: #fdf8f5; }
+
+        .card { background: var(--surface); padding: 1.5rem; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .card-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.1rem; color: var(--primary-dark); border-bottom: 2px solid var(--bg); padding-bottom: 0.75rem; }
+
+        .status-badge { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+
+        @media (max-width: 900px) { .sidebar { width: 200px; } }
+        @media (max-width: 640px) { .sidebar { display: none; } .admin-info-text { display: none; } .content { padding: 1rem; } }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <span>📚</span> Admin Toko Buku
+        </div>
+        <div class="topbar-right">
+            <a href="{{ url_for('admin_transactions.view_orders') }}" class="notif-link" title="Pesanan Pending">
+                🔔
+                {% if notification_count is defined and notification_count > 0 %}
+                <span class="notif-badge">{{ notification_count }}</span>
+                {% endif %}
+            </a>
+            <div class="admin-profile-box">
+                <div class="admin-avatar" title="{{ session.get('admin_name', 'Admin') }}">
+                    {%- if session.get('admin_initials') -%}{{ session.get('admin_initials') }}{%- else -%}{{ session.get('admin_name', 'A')[0] | upper }}{%- endif -%}
+                </div>
+                <div class="admin-info-text">
+                    <span class="admin-fullname">{{ session.get('admin_name', 'Administrator') }}</span>
+                    <span class="admin-role-label">Admin</span>
+                </div>
+                <a href="{{ url_for('admin_auth.logout') }}" class="logout-link" title="Logout">🚪</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <nav class="sidebar">
+            <p class="sidebar-section-label">Menu Utama</p>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin_dashboard.dashboard') }}" class="{% if request.endpoint == 'admin_dashboard.dashboard' %}active{% endif %}">📊 Dashboard</a></li>
+            </ul>
+            <p class="sidebar-section-label">Manajemen Buku</p>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin_books.list_books') }}" class="{% if request.endpoint == 'admin_books.list_books' %}active{% endif %}">📖 Lihat Semua Buku</a></li>
+                <li><a href="{{ url_for('admin_books.create_book') }}" class="{% if request.endpoint == 'admin_books.create_book' %}active{% endif %}">➕ Tambah Buku Baru</a></li>
+                <li><a href="{{ url_for('admin_books.list_books') }}" class="{% if request.endpoint == 'admin_books.edit_book' %}active{% endif %}">✏️ Edit Buku</a></li>
+                <li><a href="{{ url_for('admin_books.add_stock') }}" class="{% if request.endpoint == 'admin_books.add_stock' %}active{% endif %}">📦 Tambah Stok Buku</a></li>
+                <li><a href="{{ url_for('admin_books.delete_books') }}" class="{% if request.endpoint in ['admin_books.delete_books', 'admin_books.delete_book_confirm'] %}active{% endif %}">🗑️ Hapus Buku</a></li>
+            </ul>
+            <hr class="sidebar-divider">
+            <p class="sidebar-section-label">Transaksi</p>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin_transactions.view_orders') }}" class="{% if 'admin_transactions' in request.endpoint %}active{% endif %}">🛒 Data Pesanan</a></li>
+                <li><a href="{{ url_for('admin_dashboard.report') }}" class="{% if request.endpoint == 'admin_dashboard.report' %}active{% endif %}">📈 Laporan Penjualan</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('admin_auth.logout') }}" class="btn-logout-sidebar">🚪 Logout</a>
+            </div>
+        </nav>
+
+        <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}{% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

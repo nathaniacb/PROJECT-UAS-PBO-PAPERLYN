@@ -1,0 +1,42 @@
+{% extends "admin_layout.html" %}
+{% block title %}Laporan Penjualan - Admin Toko Buku{% endblock %}
+{% block content %}
+<style>
+    .page-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 1.75rem; }
+</style>
+
+<div class="page-title">📈 Laporan Penjualan</div>
+
+<div class="card">
+    <div class="card-header">Rekap Penjualan Harian</div>
+    {% if report %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Jumlah Order</th>
+                    <th>Total Pendapatan</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report %}
+                <tr>
+                    <td>{{ row.order_date }}</td>
+                    <td>{{ row.order_count }}</td>
+                    <td>Rp{{ "{:,.0f}".format(row.total_amount or 0) }}</td>
+                    <td>{{ row.status | capitalize }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon">📭</span>
+        <p>Belum ada data penjualan untuk ditampilkan.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

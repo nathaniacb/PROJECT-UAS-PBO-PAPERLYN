@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paperlyn - Portal Utama</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.2">
+
+    <style>
+        body.portal-page {
+            background-image: url("{{ url_for('static', filename='images/Paperlyn_bg.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+
+<body class="portal-page">
+
+    <main class="portal-card">
+        <h3>Paperlyn Portal</h3>
+
+        <div class="portal-logo-container">
+            <img src="{{ url_for('static', filename='images/Paperlyn_logo_mascot.png') }}" alt="Paperlyn Logo Mascot"
+                class="portal-logo-img">
+        </div>
+
+        <a href="{{ url_for('auth.login_page_user') }}" class="btn-portal-primary">Masuk</a>
+
+        <div class="portal-foot-links">
+            <a href="{{ url_for('auth.register_page_user') }}">Daftar Akun</a>
+            <a href="{{ url_for('admin_auth.login') }}">Login Admin</a>
+        </div>
+    </main>
+
+</body>
+
+</html>

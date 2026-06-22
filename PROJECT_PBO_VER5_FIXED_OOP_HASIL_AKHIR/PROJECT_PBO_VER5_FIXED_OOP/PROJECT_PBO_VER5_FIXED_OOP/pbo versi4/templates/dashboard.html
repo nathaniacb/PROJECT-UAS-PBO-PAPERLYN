@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pengguna - Paperlyn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.5">
+</head>
+<body class="dashboard-body page-shell">
+    
+    <header class="topbar">
+        <div class="menu-brand">
+            <label for="toggle-menu" class="menu-toggle">MENU ☰</label>
+            
+            <a href="{{ url_for('auth.keranjang') }}" class="topbar-cart-link">
+                <span class="cart-icon-main">🛒</span>
+                <span class="cart-text-main">Keranjang</span>
+                <span class="cart-badge-count">{{ cart_count if cart_count else 0 }}</span>
+            </a>
+        </div>
+        <div class="user-box">
+            <div class="user-info-text">
+                <p class="username-display">{{ session.get('nama', 'User') }}</p>
+                <small class="role-display">{{ session.get('role', 'User') | capitalize }}</small>
+            </div>
+            <div class="user-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='avatars/' ~ session.get('user_id') ~ '.png') }}"
+                     alt="Avatar"
+                     style="width:100%; height:100%; object-fit:cover;"
+                     onerror="this.onerror=null; this.parentElement.innerHTML = (document.querySelector('.username-display')?.innerText || 'U').trim().charAt(0).toUpperCase();">
+            </div>
+        </div>
+    </header>
+
+    <div class="container flex-layout">
+        
+        <input type="checkbox" id="toggle-menu" class="menu-checkbox">
+
+        <aside class="sidebar-menu sidebar-container" style="position: -webkit-sticky; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto;">
+            <nav>
+                <a href="{{ url_for('auth.dashboard') }}" class="sidebar-menu-item active">Homepage</a>
+                <a href="{{ url_for('auth.buku') }}" class="sidebar-menu-item">Kategori Buku</a>
+                <a href="{{ url_for('auth.history') }}" class="sidebar-menu-item">Pesanan Saya</a>
+                <a href="{{ url_for('auth.rating_page') }}" class="sidebar-menu-item">Beri Penilaian</a>
+                <a href="{{ url_for('auth.pengaturan_akun') }}" class="sidebar-menu-item">Pengaturan Akun</a>
+            </nav>
+            <div class="sidebar-footer" style="margin-top: 30px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">➜ Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content-flex">
+            
+            <div class="banner-premium-small" style="margin-top: 20px;">
+                <div class="banner-content-left">
+                    <img src="{{ url_for('static', filename='images/Paperlyn_logo_mascot.png') }}" alt="Mini Logo" class="banner-mini-logo">
+                    <div class="banner-text-title">Jelajahi Koleksi Buku Terbaik Pilihan Kami</div>
+                </div>
+                <a href="{{ url_for('auth.buku') }}" class="btn-banner-action">Lihat Semua Buku</a>
+            </div>
+
+            <section class="section-block">
+                <div class="section-header-flex" style="margin-bottom: 20px;">
+                    <h2 class="main-section-title">Ringkasan</h2>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card-clean" style="position: relative; cursor: pointer;">
+                        <a href="{{ url_for('auth.buku') }}" style="position: absolute; inset: 0; z-index: 2;"></a>
+                        <p class="stat-card-label">Total Buku</p>
+                        <h3 class="stat-card-value">{{ book_count if book_count else 0 }}</h3>
+                        <p class="stat-card-sub">Koleksi buku tersedia</p>
+                    </div>
+
+                    <div class="stat-card-clean" style="position: relative; cursor: pointer;">
+                        <a href="{{ url_for('auth.buku') }}" style="position: absolute; inset: 0; z-index: 2;"></a>
+                        <p class="stat-card-label">Kategori</p>
+                        <h3 class="stat-card-value">{{ categories | length if categories else 0 }}</h3>
+                        <p class="stat-card-sub">Koleksi buku tersedia</p>
+                    </div>
+
+                    <div class="stat-card-clean" style="position: relative; cursor: pointer;">
+                        <a href="{{ url_for('auth.history') }}" style="position: absolute; inset: 0; z-index: 2;"></a>
+                        <p class="stat-card-label">Riwayat Pesanan</p>
+                        <h3 class="stat-card-value">{{ orders_count if orders_count else 0 }}</h3>
+                        <p class="stat-card-sub">Transaksi terbaru</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-block" style="margin-top: 40px;">
+                <div class="section-header-flex">
+                    <h2 class="main-section-title" style="margin-bottom: 20px;">Baru Launching!</h2>
+                </div>
+
+                <div class="book-grid">
+                    {% for book in top_books %}
+                        <article class="book-card-custom" style="background-color: #ffffff !important; border-radius: 16px !important; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important; padding: 20px !important; border: 1px solid #ededed !important; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div class="book-cover-wrapper" style="background-color: #fcf8f2; border-radius: 12px; padding: 10px; display: flex; justify-content: center;">
+                                    <img src="{{ url_for('static', filename='images/' ~ book.id_buku ~ '.png') }}" 
+                                         alt="{{ book.judul_buku }}" 
+                                         class="book-cover-img"
+                                         style="max-height: 180px; object-fit: contain;"
+                                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=&quot;book-icon-fallback&quot; style=&quot;font-size:3rem; padding: 20px;&quot;>📚</div>';">
+                                </div>
+
+                                <div class="book-info-wrap">
+                                    <h3 style="color: #333333 !important; font-size: 1.15rem !important; margin-top: 12px !important; margin-bottom: 6px !important; font-weight: 700 !important;">{{ book.judul_buku }}</h3>
+                                    <span class="category-tag" style="background-color: #858e6b !important; color: white !important; padding: 4px 10px !important; border-radius: 6px !important; display: inline-block !important; font-size: 0.75rem !important; font-weight: bold !important; text-transform: uppercase !important;">{{ book.nama_kategori or 'Umum' }}</span>
+                                    
+                                    <div class="meta-details" style="margin-top: 10px;">
+                                        <p style="color: #666666 !important; font-size: 0.9rem !important; margin: 4px 0 !important;">Penulis: {{ book.penulis or '-' }}</p>
+                                        <p style="color: #8c6239 !important; font-weight: bold !important; font-size: 1.1rem !important; margin-top: 8px !important;">Rp {{ "{:,.2f}".format(book.harga or 0) }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="book-actions-row" style="display: flex !important; align-items: center !important; gap: 10px !important; margin-top: 15px !important; width: 100% !important;">
+                                <a class="btn-detail-link" href="#modal-details-{{ book.id_buku }}" style="flex-grow: 1 !important; background-color: #7a4b19 !important; color: #ffffff !important; text-align: center !important; padding: 10px 0 !important; border-radius: 12px !important; text-decoration: none !important; font-weight: bold !important; font-size: 0.95rem !important;">Detail</a>
+                                
+                                <form action="{{ url_for('auth.add_to_cart', id_buku=book.id_buku) }}" method="POST" class="cart-form-wrapper" style="margin: 0 !important;">
+                                    <button class="btn-cart-icon" type="submit" style="background-color: #f5f5f5 !important; border: 1px solid #dddddd !important; padding: 10px 12px !important; border-radius: 12px !important; cursor: pointer !important; font-size: 1.1rem !important;" {% if book.stok == 0 %} disabled {% endif %}>🛒</button>
+                                </form>
+                            </div>
+                        </article>
+
+                        <div id="modal-details-{{ book.id_buku }}" class="modal-overlay-popup">
+                            <div class="modal-content-box animate-popup">
+                                <a href="{{ url_for('auth.dashboard') }}" class="modal-close-corner">✕</a>
+                                
+                                <div class="modal-detail-body">
+                                    <div class="modal-cover-side">
+                                        <img src="{{ url_for('static', filename='images/' ~ book.id_buku ~ '.png') }}" 
+                                             alt="{{ book.judul_buku }}" 
+                                             onerror="this.onerror=null; this.parentElement.innerHTML='<span style=&quot;font-size:4rem;&quot;>📚</span>';">
+                                    </div>
+                                    
+                                    <div class="modal-info-side">
+                                        <span class="category-tag-modal" style="background-color: #969569;">{{ book.nama_kategori or 'Umum' }}</span>
+                                        <h2 style="color: #333; font-weight: bold; margin-top: 5px;">{{ book.judul_buku }}</h2>
+                                        <p class="modal-author-text">Karya: <strong>{{ book.penulis or '-' }}</strong></p>
+                                        
+                                        <div class="sinopsis-box-area" style="background-color: #fcf8f2; border-left: 4px solid #b28856;">
+                                            <h4>Sinopsis / Deskripsi Buku:</h4>
+                                            <p>{{ book.sinopsis if book.sinopsis else 'Sinopsis resmi belum tersedia untuk buku ini. Buku berkualitas tinggi yang sangat direkomendasikan untuk menambah wawasan Anda.' }}</p>
+                                        </div>
+                                                                                                                                                                                                                                                                                
+                                        <div class="modal-footer-price-row">
+                                            <span class="modal-price" style="color: #b28856;">Rp {{ "{:,.2f}".format(book.harga or 0) }}</span>
+                                            <form action="{{ url_for('auth.add_to_cart', id_buku=book.id_buku) }}" method="POST">
+                                                <button type="submit" class="btn" style="background-color: #b28856; color: #fff; font-weight: bold; padding: 10px 20px; border: none; border-radius: 6px;" {% if book.stok == 0 %} disabled {% endif %}>
+                                                    {% if book.stok > 0 %} 🛒 Tambah ke Keranjang {% else %} Stok Habis {% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="empty-text">Tidak ada buku untuk ditampilkan.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuCheckbox = document.getElementById("toggle-menu");
+            const sidebarState = localStorage.getItem("sidebar_open");
+
+            if (sidebarState === "true") {
+                menuCheckbox.checked = true;
+            } else if (sidebarState === "false") {
+                menuCheckbox.checked = false;
+            }
+
+            menuCheckbox.addEventListener("change", function () {
+                localStorage.setItem("sidebar_open", menuCheckbox.checked);
+            });
+        });
+    </script>
+</body>
+</html>

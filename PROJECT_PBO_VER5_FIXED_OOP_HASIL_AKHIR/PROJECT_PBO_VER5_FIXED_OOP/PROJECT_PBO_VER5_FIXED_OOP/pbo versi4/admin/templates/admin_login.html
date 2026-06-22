@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - Toko Buku</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2.2">
+
+    <style>
+        body.auth-page {
+            background-image: url("{{ url_for('static', filename='images/Paperlyn_bg.png') }}");
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #f7ddc2;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .demo-info {
+            margin-top: 24px;
+            background-color: rgba(247, 221, 194, 0.12);
+            border: 1px solid rgba(247, 221, 194, 0.30);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .demo-info h4 {
+            color: #f7ddc2;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        .demo-info p {
+            color: #f7ddc2;
+            font-size: 12.5px;
+            margin: 3px 0;
+            line-height: 1.6;
+        }
+
+        .demo-info strong {
+            color: #f0cfa0;
+            font-weight: 600;
+        }
+
+        .demo-info hr {
+            border: none;
+            border-top: 1px solid rgba(247, 221, 194, 0.25);
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body class="auth-page">
+    <main class="auth-card">
+        <div class="mascot-header-circle">
+            <img src="{{ url_for('static', filename='images/Paperlyn_Mascot.png') }}" alt="Paperlyn Mascot"
+                class="mascot-full-image">
+        </div>
+
+        <h2>Login Admin</h2>
+        <p class="auth-subtitle">Masuk sebagai administrator untuk mengelola buku dan transaksi.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form class="auth-form" action="{{ url_for('admin_auth.login') }}" method="POST">
+            <div class="input-group">
+                <label>Email Admin</label>
+                <input type="email" name="email" placeholder="Masukkan email admin" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Masukkan password" required>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Masuk</button>
+        </form>
+
+        <div class="form-foot">
+            <a href="{{ url_for('auth.login_page_user') }}">Login Pengguna</a> ·
+            <a href="{{ url_for('auth.home') }}">Kembali ke Portal</a>
+        </div>
+
+        <div class="demo-info">
+            <h4>🔑 Data Demo Admin</h4>
+            <p><strong>Email:</strong> chelsea.admin@gmail.com</p>
+            <p><strong>Password:</strong> 123</p>
+            <hr>
+            <p><strong>Email:</strong> claren.admin@gmail.com</p>
+            <p><strong>Password:</strong> 123</p>
+            <hr>
+            <p><strong>Email:</strong> nathania.admin@gmail.com</p>
+            <p><strong>Password:</strong> 123</p>
+        </div>
+    </main>
+</body>
+
+</html>
